@@ -10,9 +10,10 @@ This is a fork of [White-zhang-xiao-bai/hermes-custom-wallpaper](https://github.
 - PNG, JPG/JPEG, WebP, GIF and BMP support
 - Full-window `cover`, `contain` or `fill` layout
 - Position control: center, top, bottom, left or right
-- Wallpaper opacity and blur
-- Chat, sidebar, Bots, Scheduled jobs, and Settings-window tint controls, mixed from the active theme surfaces
+- Wallpaper opacity, blur, and a background dim that darkens the picture toward black
+- Chat, sidebar, Agents, Scheduled jobs, and Settings-window tint controls, mixed from the active theme surfaces
 - Sidebar and message blur controls
+- Works in the redesigned shell and in classic. While an image is set, the redesign's built-in artwork steps aside and the panels use your tints
 - English settings page
 - Immediate preview with plugin-scoped persistent settings
 - No background image is bundled or uploaded
@@ -36,13 +37,13 @@ This is a fork of [White-zhang-xiao-bai/hermes-custom-wallpaper](https://github.
 
 3. In Hermes Desktop, run **Ctrl+K** (macOS: **⌘K**) → **Reload desktop plugins**. The app also watches the folder, so a new copy often loads on its own.
 
-4. Open **Wallpaper** in the left navigation.
+4. Open **Settings → Plugins → Wallpaper**.
 
 5. Click **Choose image** and select a local image.
 
 The plugin reads the selected image through Hermes Desktop's native file bridge. The image stays local and is not committed to this repository.
 
-Chat tint defaults to 72% so the theme stays readable. Lower it if you want more of the picture showing through.
+Chat tint defaults to 72% so the theme stays readable. **Background dim** defaults to 40% and darkens the image itself. Lowering image opacity fades the picture toward black, not toward a white window.
 
 ## Development
 
@@ -58,6 +59,7 @@ The runtime plugin uses only the Hermes plugin SDK and React runtime shims. It i
 - If an older copy is already installed, replace its `plugin.js` and reload desktop plugins.
 - The plugin is designed for Hermes Desktop, not the CLI or TUI.
 - Glass tints use `--ui-bg-chrome`, `--ui-bg-sidebar`, and `--ui-bg-editor`. Accent, text, and selection colors are left alone.
+- In the redesigned shell the global rail stays clear so the image shows through it. Menus, dialogs, and the terminal canvas stay solid.
 
 ## License
 

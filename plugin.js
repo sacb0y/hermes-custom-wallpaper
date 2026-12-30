@@ -16,6 +16,7 @@ const DEFAULTS = {
   position: 'center center',
   imageOpacity: 100,
   imageBlur: 0,
+  dim: 40,
   chatTint: 72,
   sidebarTint: 78,
   sidebarBlur: 12,
@@ -32,6 +33,7 @@ const settingsCss = s => `
   --wallpaper-fit: ${s.fit};
   --wallpaper-position: ${s.position};
   --wallpaper-opacity: ${clamp(s.imageOpacity) / 100};
+  --wallpaper-dim: ${clamp(s.dim) / 100};
   --wallpaper-blur: ${Math.max(0, Number(s.imageBlur) || 0)}px;
   --wallpaper-chat-tint: ${clamp(s.chatTint)}%;
   --wallpaper-sidebar-tint: ${clamp(s.sidebarTint)}%;
@@ -57,8 +59,8 @@ function WallpaperSettingsPage({ ctx, initial, applySettings, loadImage }) {
     jsx('span', { className: 'flex justify-between text-xs', children: [label, `${settings[key]}${suffix}`] }),
     jsx('input', { type: 'range', min: 0, max, value: settings[key], onChange: event => update({ [key]: Number(event.target.value) }) })
   ] })
-  return jsx('div', { style: { height: '100%', overflow: 'auto', padding: '28px', background: 'var(--ui-chat-surface-background)', color: 'var(--ui-text-primary)' }, children: jsx('div', { style: { maxWidth: '760px', margin: '0 auto', display: 'grid', gap: '20px' }, children: [
-    jsx('div', { children: [jsx('h1', { children: 'Wallpaper' }), jsx('p', { children: 'Keeps your current theme. Tints only control how much of the image shows through. Changes preview immediately and save automatically.' })] }),
+  return jsx('div', { style: { display: 'grid', gap: '20px', maxWidth: '760px', color: 'var(--ui-text-primary)' }, children: [
+    jsx('div', { children: [jsx('h1', { children: 'Wallpaper' }), jsx('p', { children: 'Keeps your current theme. Background dim darkens the picture itself, so light text stays readable on a bright image. Panel tints only control how much of that picture shows through. Changes preview immediately and save automatically.' })] }),
     jsx('section', { style: { padding: '20px', border: '1px solid var(--ui-stroke-secondary)', borderRadius: '12px', background: 'var(--ui-editor-surface-background)' }, children: [
       jsx('h2', { children: 'Background image' }),
       jsx('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' }, children: [
@@ -82,12 +84,12 @@ function WallpaperSettingsPage({ ctx, initial, applySettings, loadImage }) {
         }),
         jsx('span', { style: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--ui-text-secondary)', fontSize: '12px' }, title: settings.imagePath, children: settings.imagePath.split(/[/\\]/).pop() || 'No image selected' })
       ] }),
-      jsx('p', { children: status }), slider('Image opacity', 'imageOpacity'), slider('Image blur', 'imageBlur', 30, 'px'),
+      jsx('p', { children: status }), slider('Background dim', 'dim'), slider('Image opacity', 'imageOpacity'), slider('Image blur', 'imageBlur', 30, 'px'),
       jsx('label', { children: ['Fit ', jsx('select', { value: settings.fit, onChange: event => update({ fit: event.target.value }), children: [jsx('option', { value: 'cover', children: 'Cover' }), jsx('option', { value: 'contain', children: 'Contain' }), jsx('option', { value: 'fill', children: 'Stretch' })] })] }),
       jsx('label', { children: ['Position ', jsx('select', { value: settings.position, onChange: event => update({ position: event.target.value }), children: [jsx('option', { value: 'center center', children: 'Center' }), jsx('option', { value: 'center top', children: 'Top' }), jsx('option', { value: 'center bottom', children: 'Bottom' }), jsx('option', { value: 'left center', children: 'Left' }), jsx('option', { value: 'right center', children: 'Right' })] })] })
     ] }),
-    jsx('section', { style: { padding: '20px', border: '1px solid var(--ui-stroke-secondary)', borderRadius: '12px', background: 'var(--ui-editor-surface-background)', display: 'grid', gap: '14px' }, children: [jsx('h2', { children: 'Readability' }), slider('Chat tint', 'chatTint'), slider('Sidebar tint', 'sidebarTint'), slider('Bots tint', 'botsTint'), slider('Scheduled jobs tint', 'jobsTint'), slider('Files and terminal tint', 'sideTint'), slider('Settings window tint', 'settingsTint'), slider('Message tint', 'messageTint'), slider('Sidebar blur', 'sidebarBlur', 30, 'px'), slider('Message blur', 'messageBlur', 30, 'px')] })
-  ] }) })
+    jsx('section', { style: { padding: '20px', border: '1px solid var(--ui-stroke-secondary)', borderRadius: '12px', background: 'var(--ui-editor-surface-background)', display: 'grid', gap: '14px' }, children: [jsx('h2', { children: 'Readability' }), slider('Chat tint', 'chatTint'), slider('Sidebar tint', 'sidebarTint'), slider('Agents tint', 'botsTint'), slider('Scheduled jobs tint', 'jobsTint'), slider('Files and terminal tint', 'sideTint'), slider('Settings window tint', 'settingsTint'), slider('Message tint', 'messageTint'), slider('Sidebar blur', 'sidebarBlur', 30, 'px'), slider('Message blur', 'messageBlur', 30, 'px')] })
+  ] })
 }
 
 
@@ -125,17 +127,27 @@ export default {
         position: fixed;
         inset: 0;
         z-index: 0;
-        display: block;
-        width: 100vw;
-        height: 100vh;
-        max-width: none;
-        max-height: none;
-        object-fit: var(--wallpaper-fit, cover);
-        object-position: var(--wallpaper-position, center center);
         pointer-events: none;
         user-select: none;
+        background: #000;
+      }
+
+      :root[${ROOT_ATTR}] #${WALLPAPER_ID} img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: var(--wallpaper-fit, cover);
+        object-position: var(--wallpaper-position, center center);
         opacity: var(--wallpaper-opacity, 1);
         filter: blur(var(--wallpaper-blur, 0px));
+      }
+
+      :root[${ROOT_ATTR}] #${WALLPAPER_ID} [data-wallpaper-dim] {
+        position: absolute;
+        inset: 0;
+        background: #000;
+        opacity: var(--wallpaper-dim, 0.4);
       }
 
       :root[${ROOT_ATTR}] #root {
@@ -264,6 +276,118 @@ export default {
       :root[${ROOT_ATTR}][data-wallpaper-route='/cron'] [data-overlay-surface] [data-glass-raised] {
         background-color: color-mix(in srgb, var(--ui-bg-chrome) var(--wallpaper-jobs-tint, 78%), transparent) !important;
       }
+
+      :root[${ROOT_ATTR}][data-wallpaper-route='/agents'] [data-overlay-surface] [data-glass-raised] {
+        background-color: color-mix(in srgb, var(--ui-bg-sidebar) var(--wallpaper-bots-tint, 78%), transparent) !important;
+      }
+
+      /* Redesign: the shell paints its own artwork on the canvas and nearly
+         opaque veils on every panel. Stand the artwork down (the same painters
+         Window Glass clears) and replace each veil with a theme mix. Menus,
+         dialogs, and the terminal canvas stay solid. */
+      :root[data-shell='portal'][${ROOT_ATTR}] {
+        --artwork-paint: linear-gradient(transparent, transparent);
+        --artwork-stage-noise: linear-gradient(transparent, transparent);
+        --artwork-panel-noise: linear-gradient(transparent, transparent);
+        --portal-surface-canvas: transparent;
+        --artwork-veil: color-mix(in srgb, var(--ui-bg-chrome) var(--wallpaper-chat-tint, 72%), transparent);
+        --portal-surface-stage-veil: var(--artwork-veil);
+        --portal-surface-stage-veil-conversation: var(--artwork-veil);
+        --portal-surface-stage: var(--artwork-veil);
+        --portal-sidebar-panel-background: color-mix(in srgb, var(--ui-bg-sidebar) var(--wallpaper-sidebar-tint, 78%), transparent);
+        --portal-sidebar-background: var(--portal-sidebar-panel-background);
+        --portal-page-background: var(--artwork-veil);
+      }
+
+      :root[data-shell='portal'][${ROOT_ATTR}][data-wallpaper-route='/settings'] {
+        --artwork-veil: color-mix(in srgb, var(--ui-bg-chrome) var(--wallpaper-settings-tint, 86%), transparent);
+        --portal-surface-stage-veil: var(--artwork-veil);
+        --portal-surface-stage-veil-conversation: var(--artwork-veil);
+        --portal-page-background: var(--artwork-veil);
+        --portal-sidebar-panel-background: color-mix(in srgb, var(--ui-bg-sidebar) var(--wallpaper-settings-tint, 86%), transparent);
+        --portal-sidebar-background: var(--portal-sidebar-panel-background);
+      }
+
+      :root[data-shell='portal'][${ROOT_ATTR}][data-wallpaper-route='/cron'] {
+        --artwork-veil: color-mix(in srgb, var(--ui-bg-chrome) var(--wallpaper-jobs-tint, 78%), transparent);
+        --portal-surface-stage-veil: var(--artwork-veil);
+        --portal-surface-stage-veil-conversation: var(--artwork-veil);
+        --portal-page-background: var(--artwork-veil);
+      }
+
+      :root[data-shell='portal'][${ROOT_ATTR}][data-wallpaper-route='/agents'] {
+        --artwork-veil: color-mix(in srgb, var(--ui-bg-sidebar) var(--wallpaper-bots-tint, 78%), transparent);
+        --portal-surface-stage-veil: var(--artwork-veil);
+        --portal-surface-stage-veil-conversation: var(--artwork-veil);
+        --portal-page-background: var(--artwork-veil);
+        --portal-sidebar-panel-background: color-mix(in srgb, var(--ui-bg-sidebar) var(--wallpaper-bots-tint, 78%), transparent);
+        --portal-sidebar-background: var(--portal-sidebar-panel-background);
+      }
+
+      :root[data-shell='portal'][${ROOT_ATTR}] :is(
+        [data-contrib-shell],
+        [data-overlay-surface][data-page-surface],
+        [data-slot='page-toolbar']
+      ) {
+        background: transparent !important;
+        background-image: none !important;
+      }
+
+      :root[data-shell='portal'][${ROOT_ATTR}] [data-tree-group]:not(
+        [data-pane-host],
+        [data-composer-owner],
+        [data-zone-pane='sessions'],
+        [data-zone-pane='files'],
+        [data-zone-pane='review'],
+        [data-zone-pane^='preview-tile']
+      ) {
+        background: linear-gradient(var(--artwork-veil)) !important;
+      }
+
+      :root[data-shell='portal'][${ROOT_ATTR}] .portal-sidebar,
+      :root[data-shell='portal'][${ROOT_ATTR}] [data-page-surface] .page-sidebar-panel,
+      :root[data-shell='portal'][${ROOT_ATTR}] [data-page-surface] [data-tour='overlay-nav'] {
+        background: linear-gradient(var(--portal-sidebar-panel-background)) !important;
+        -webkit-backdrop-filter: blur(var(--wallpaper-sidebar-blur, 12px));
+        backdrop-filter: blur(var(--wallpaper-sidebar-blur, 12px));
+      }
+
+      :root[data-shell='portal'][${ROOT_ATTR}] [data-tree-group]:is(
+        [data-zone-pane='files'],
+        [data-zone-pane='review'],
+        [data-zone-pane^='preview-tile']
+      ),
+      :root[data-shell='portal'][${ROOT_ATTR}] [data-pane-host='terminal'] {
+        background: linear-gradient(color-mix(in srgb, var(--ui-bg-chrome) var(--wallpaper-side-tint, 78%), transparent)) !important;
+      }
+
+      /* Overview is a pane host, so the chat veil skips it. Untinted, its light
+         file names sit on the bare picture. */
+      :root[data-shell='portal'][${ROOT_ATTR}] :is(
+        [data-pane-host='portal-overview'],
+        [data-tree-group][data-zone-pane='portal-overview']
+      ) {
+        background: linear-gradient(color-mix(in srgb, var(--ui-bg-chrome) var(--wallpaper-side-tint, 78%), transparent)) !important;
+      }
+
+      :root[data-shell='portal'][${ROOT_ATTR}] [data-overlay-surface][data-page-surface] [data-glass-raised],
+      :root[data-shell='portal'][${ROOT_ATTR}] [data-slot='composer-dock']::before,
+      :root[data-shell='portal'][${ROOT_ATTR}] [data-slot='aui_sticky-prompt-edge'] {
+        background: linear-gradient(var(--artwork-veil)) !important;
+      }
+
+      :root[data-shell='portal'][${ROOT_ATTR}] [data-slot='aui_thread-viewport'] {
+        background: transparent !important;
+      }
+
+      /* Window Glass repaints the artwork on a pseudo-element. Drop that layer. */
+      :root[data-shell='portal'][${ROOT_ATTR}][data-hermes-glass] :is(
+        [data-tree-group],
+        [data-overlay-surface][data-page-surface]
+      )::after {
+        background: none !important;
+        content: none !important;
+      }
     `
     document.head.appendChild(style)
 
@@ -276,28 +400,42 @@ export default {
 
     const syncRoute = () => {
       const path = (location.hash || '').replace(/^#/, '').split('?')[0]
-      if (path === '/settings' || path.startsWith('/settings/')) root.dataset.wallpaperRoute = '/settings'
-      else if (path === '/cron' || path.startsWith('/cron/')) root.dataset.wallpaperRoute = '/cron'
+      const route = path === '/settings' || path.startsWith('/settings/')
+        ? '/settings'
+        : path === '/cron' || path.startsWith('/cron/')
+          ? '/cron'
+          : path === '/agents' || path.startsWith('/agents/')
+            ? '/agents'
+            : ''
+      if (route) root.dataset.wallpaperRoute = route
       else delete root.dataset.wallpaperRoute
-      document.querySelectorAll('[data-overlay-surface]').forEach(el => {
-        const label = (el.querySelector('button[aria-label]')?.getAttribute('aria-label') || '').toLowerCase()
-        const blob = (el.innerText || '').slice(0, 500).toLowerCase()
-        if (root.dataset.wallpaperRoute === '/settings' || label.includes('setting')) el.dataset.wallpaperOverlay = 'settings'
-        else if (root.dataset.wallpaperRoute === '/cron' || blob.includes('scheduled job') || blob.includes('new cron')) el.dataset.wallpaperOverlay = 'jobs'
-        else delete el.dataset.wallpaperOverlay
-      })
+    }
+    const pushState = history.pushState
+    const replaceState = history.replaceState
+    history.pushState = function (...args) {
+      const result = pushState.apply(this, args)
+      syncRoute()
+      return result
+    }
+    history.replaceState = function (...args) {
+      const result = replaceState.apply(this, args)
+      syncRoute()
+      return result
     }
     window.addEventListener('hashchange', syncRoute)
-    const observer = new MutationObserver(syncRoute)
-    observer.observe(document.body, { childList: true, subtree: true })
+    window.addEventListener('popstate', syncRoute)
     syncRoute()
 
+    const layer = document.createElement('div')
+    layer.id = WALLPAPER_ID
+    layer.setAttribute('aria-hidden', 'true')
     const wallpaper = document.createElement('img')
-    wallpaper.id = WALLPAPER_ID
     wallpaper.alt = ''
-    wallpaper.setAttribute('aria-hidden', 'true')
     wallpaper.draggable = false
-    document.body.prepend(wallpaper)
+    const scrim = document.createElement('div')
+    scrim.dataset.wallpaperDim = ''
+    layer.append(wallpaper, scrim)
+    document.body.prepend(layer)
 
     const loadImage = async imagePath => {
       const dataUrl = await window.hermesDesktop?.readFileDataUrl(imagePath)
@@ -311,10 +449,13 @@ export default {
       return wallpaper
     }
 
-    ctx.registerMany([
-      { id: 'page', area: 'routes', data: { path: '/wallpaper-settings' }, render: () => jsx(WallpaperSettingsPage, { ctx, initial: settings, applySettings, loadImage }) },
-      { id: 'nav', area: 'sidebar.nav', order: 70, data: { codicon: 'symbol-color', label: 'Wallpaper', path: '/wallpaper-settings' } }
-    ])
+    ctx.registerSettingsPage({
+      id: 'wallpaper',
+      title: 'Wallpaper',
+      icon: 'symbol-color',
+      order: 40,
+      render: () => jsx(WallpaperSettingsPage, { ctx, initial: settings, applySettings, loadImage })
+    })
 
     if (settings.imagePath) {
       void loadImage(settings.imagePath)
@@ -360,11 +501,13 @@ export default {
 
     ctx.onDispose(() => {
       disposed = true
+      history.pushState = pushState
+      history.replaceState = replaceState
       window.removeEventListener('hashchange', syncRoute)
-      observer.disconnect()
+      window.removeEventListener('popstate', syncRoute)
       delete root.dataset.wallpaperRoute
       style.remove()
-      wallpaper.remove()
+      layer.remove()
       document.getElementById(MARKER_ID)?.remove()
 
       if (previousAttr === null) root.removeAttribute(ROOT_ATTR)
