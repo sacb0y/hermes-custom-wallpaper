@@ -1,8 +1,8 @@
 # Hermes Custom Wallpaper Glass
 
-A standalone [Hermes Desktop](https://hermes-agent.nousresearch.com/) plugin that adds a full-window wallpaper with readable glass panels and a visual settings page.
+A standalone [Hermes Desktop](https://hermes-agent.nousresearch.com/) plugin that puts a local picture behind the window. Window Glass decides where that picture shows through. The plugin blurs and dims the image itself and does not restyle Hermes panels.
 
-This is a fork of [White-zhang-xiao-bai/hermes-custom-wallpaper](https://github.com/White-zhang-xiao-bai/hermes-custom-wallpaper). The glass still lets a local image show through, but it no longer replaces the active theme with a hardcoded crimson and paper palette.
+This is a fork of [White-zhang-xiao-bai/hermes-custom-wallpaper](https://github.com/White-zhang-xiao-bai/hermes-custom-wallpaper). It no longer replaces the active theme, and it no longer paints its own glass over the app.
 
 ## Features
 
@@ -11,10 +11,9 @@ This is a fork of [White-zhang-xiao-bai/hermes-custom-wallpaper](https://github.
 - Full-window `cover`, `contain` or `fill` layout
 - Position control: center, top, bottom, left or right
 - Wallpaper opacity, blur, and a background dim that darkens the picture toward black
-- Chat, sidebar, Agents, Scheduled jobs, and Settings-window tint controls, mixed from the active theme surfaces
-- Sidebar and message blur controls
-- Works in the redesigned shell and in classic. While an image is set, the redesign's built-in artwork steps aside and the panels use your tints
-- English settings page
+- Shows through the same surfaces Window Glass clears, including the redesigned shell's canvas and panels. Raised cards and the terminal stay solid
+- Image blur frosts the picture itself. It does not blur Hermes panels
+- English settings page under Settings → Plugins → Wallpaper
 - Immediate preview with plugin-scoped persistent settings
 - No background image is bundled or uploaded
 - Wallpaper styling stays off until an image is chosen, so installing it does not recolor the app
@@ -43,7 +42,7 @@ This is a fork of [White-zhang-xiao-bai/hermes-custom-wallpaper](https://github.
 
 The plugin reads the selected image through Hermes Desktop's native file bridge. The image stays local and is not committed to this repository.
 
-Chat tint defaults to 72% so the theme stays readable. **Background dim** defaults to 40% and darkens the image itself. Lowering image opacity fades the picture toward black, not toward a white window.
+The picture uses the same transparency rules as Window Glass, so it shows through chat and the sidebar without turning Glass on. **Image blur** frosts the picture itself. **Background dim** defaults to 40%. Lowering image opacity fades it toward black, not toward a white window.
 
 ## Development
 
@@ -58,8 +57,8 @@ The runtime plugin uses only the Hermes plugin SDK and React runtime shims. It i
 - The plugin stores settings in its namespaced plugin storage.
 - If an older copy is already installed, replace its `plugin.js` and reload desktop plugins.
 - The plugin is designed for Hermes Desktop, not the CLI or TUI.
-- Glass tints use `--ui-bg-chrome`, `--ui-bg-sidebar`, and `--ui-bg-editor`. Accent, text, and selection colors are left alone.
-- In the redesigned shell the global rail stays clear so the image shows through it. Menus, dialogs, and the terminal canvas stay solid.
+- See-through uses the same surface rules as Window Glass, plus the redesign canvas and panel painters Glass clears in full-window mode. The blur and the dim are on the picture, not on Hermes panels.
+- Menus, dialogs, and the terminal canvas stay solid because Glass leaves them solid.
 
 ## License
 
