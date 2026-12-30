@@ -1,0 +1,13 @@
+name: custom-wallpaper-glass
+label: Wallpaper
+version: "1.0.0"
+requires_hermes: ">=0.22.1"
+author: sacb0y
+homepage: https://github.com/sacb0y/hermes-custom-wallpaper
+description: >
+  Put a local picture behind the Hermes Desktop window. The picture shows
+  through the same surfaces Window Glass clears, including the redesigned
+  shell. Blur and dim apply to the picture itself. Raised cards and the
+  terminal stay solid. Desktop-only (desktop/plugin.js): no agent tools,
+  hooks, env vars, network calls or backend. The image stays on this computer.
+tags: [desktop, appearance, wallpaper, background]

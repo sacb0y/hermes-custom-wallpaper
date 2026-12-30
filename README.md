@@ -32,7 +32,7 @@ This is a fork of [White-zhang-xiao-bai/hermes-custom-wallpaper](https://github.
    sh install.sh
    ```
 
-2. If you did not run `install.sh`, download `plugin.js` from this repository into that directory. The folder name must stay `custom-wallpaper-glass`.
+2. If you did not run `install.sh`, copy `desktop/plugin.js` from this repository into that directory as `plugin.js`. The folder name must stay `custom-wallpaper-glass`.
 
 3. In Hermes Desktop, run **Ctrl+K** (macOS: **⌘K**) → **Reload desktop plugins**. The app also watches the folder, so a new copy often loads on its own.
 
@@ -47,7 +47,8 @@ The picture uses the same transparency rules as Window Glass, so it shows throug
 ## Development
 
 ```sh
-node --check plugin.js
+node --check desktop/plugin.js
+hermes plugins validate . --install-deps
 ```
 
 The runtime plugin uses only the Hermes plugin SDK and React runtime shims. It is a plain ESM JavaScript file and does not require a build step.
